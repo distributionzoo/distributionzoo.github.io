@@ -1,0 +1,73 @@
+name: Negative binomial
+category: discrete
+aliases: [Gamma-Poisson]
+summary: Counts that vary more than a Poisson allows.
+params:
+  - { id: mu, label: Mean, symbol: '\mu', min: 0.1, max: 50, step: 0.1, default: 10 }
+  - { id: kappa, label: Inverse dispersion, symbol: '\kappa', min: 0.1, max: 100, step: 0.1, default: 3 }
+formulae:
+  - { name: PMF, tex: 'f(x) = \frac{\Gamma(x+{{kappa}})}{x!\,\Gamma({{kappa}})} \left(\frac{{{mu}}}{{{mu}}+{{kappa}}}\right)^{x} \left(\frac{{{kappa}}}{{{mu}}+{{kappa}}}\right)^{{{kappa}}}' }
+  - { name: CDF, tex: 'F(x) = I_{\frac{{{kappa}}}{{{kappa}}+{{mu}}}}({{kappa}}, 1+\lfloor x \rfloor)', note: Here I is the regularised incomplete beta function. }
+  - { name: Mean, tex: '\operatorname{E}(X) = {{mu}}' }
+  - { name: Variance, tex: '\operatorname{Var}(X) = {{mu}} + \frac{{{mu}}^2}{{{kappa}}}' }
+  - { name: Parameters and support, tex: '{{mu}} \in \mathbb{R}^+, \quad {{kappa}} \in \mathbb{R}^+, \quad x \in \{0, 1, 2, \ldots\}' }
+code:
+  r:
+    setup: |-
+      mu <- {{mu}}
+      kappa <- {{kappa}}
+    pdf: dnbinom(x, mu = mu, size = kappa)
+    log_pdf: dnbinom(x, mu = mu, size = kappa, log = TRUE)
+    sample: rnbinom(n, mu = mu, size = kappa)
+  python:
+    setup: |-
+      from scipy.stats import nbinom
+      mu = {{mu}}
+      kappa = {{kappa}}
+      p = kappa / (kappa + mu)
+    pdf: nbinom.pmf(x, kappa, p)
+    log_pdf: nbinom.logpmf(x, kappa, p)
+    sample: nbinom.rvs(kappa, p, size=n)
+  julia:
+    setup: |-
+      using Distributions
+      mu = {{mu}}
+      kappa = {{kappa}}
+      p = kappa / (kappa + mu)
+    pdf: pdf.(NegativeBinomial(kappa, p), x)
+    log_pdf: logpdf.(NegativeBinomial(kappa, p), x)
+    sample: rand(NegativeBinomial(kappa, p), n)
+  matlab:
+    setup: |-
+      mu = {{mu}};
+      kappa = {{kappa}};
+      p = kappa / (kappa + mu);
+    pdf: nbinpdf(x, kappa, p)
+    log_pdf: log(nbinpdf(x, kappa, p))
+    sample: nbinrnd(kappa, p, n, 1)
+  mathematica:
+    setup: |-
+      mu = {{mu}};
+      kappa = {{kappa}};
+      p = kappa / (kappa + mu);
+    pdf: PDF[NegativeBinomialDistribution[kappa, p], x]
+    log_pdf: Log[PDF[NegativeBinomialDistribution[kappa, p], x]]
+    sample: RandomVariate[NegativeBinomialDistribution[kappa, p], n]
+  stan:
+    setup: |-
+      real mu = {{mu}};
+      real kappa = {{kappa}};
+    pdf: exp(neg_binomial_2_lpmf(x | mu, kappa))
+    log_pdf: neg_binomial_2_lpmf(x | mu, kappa)
+    sample: |-
+      // repeat n times, for example in a for loop
+      neg_binomial_2_rng(mu, kappa)
+tips:
+  likelihood:
+    - Number of mosquitoes caught in one day
+    - Number of cars passing a traffic light in one hour
+  prior:
+    - No examples come to mind - using this distribution as a prior is not impossible but uncommon
+related:
+  - { name: Poisson, how: is its limit as the inverse dispersion grows }
+  - { name: Gamma, how: gives it when used as the rate of a Poisson }

@@ -1,0 +1,71 @@
+name: Normal
+category: continuous
+aliases: [Gaussian]
+summary: Symmetric and bell-shaped, over any real number.
+params:
+  - { id: mu, label: Mean, symbol: '\mu', min: -30, max: 30, step: 0.1, default: 0 }
+  - { id: sigma, label: Standard deviation, symbol: '\sigma', min: 0.1, max: 20, step: 0.1, default: 1 }
+formulae:
+  - { name: PDF, tex: 'f(x) = \frac{1}{\sqrt{2\pi{{sigma}}^2}} \exp\left(-\frac{(x-{{mu}})^2}{2{{sigma}}^2}\right)' }
+  - { name: CDF, tex: 'F(x) = \frac{1}{2}\left[1 + \operatorname{erf}\left(\frac{x-{{mu}}}{{{sigma}}\sqrt{2}}\right)\right]' }
+  - { name: Mean, tex: '\operatorname{E}(X) = {{mu}}' }
+  - { name: Variance, tex: '\operatorname{Var}(X) = {{sigma}}^2' }
+  - { name: Parameters and support, tex: '{{mu}} \in \mathbb{R}, \quad {{sigma}} \in \mathbb{R}^+, \quad x \in \mathbb{R}' }
+code:
+  r:
+    setup: |-
+      mu <- {{mu}}
+      sigma <- {{sigma}}
+    pdf: dnorm(x, mean = mu, sd = sigma)
+    log_pdf: dnorm(x, mean = mu, sd = sigma, log = TRUE)
+    sample: rnorm(n, mean = mu, sd = sigma)
+  python:
+    setup: |-
+      from scipy.stats import norm
+      mu = {{mu}}
+      sigma = {{sigma}}
+    pdf: norm.pdf(x, loc=mu, scale=sigma)
+    log_pdf: norm.logpdf(x, loc=mu, scale=sigma)
+    sample: norm.rvs(loc=mu, scale=sigma, size=n)
+  julia:
+    setup: |-
+      using Distributions
+      mu = {{mu}}
+      sigma = {{sigma}}
+    pdf: pdf.(Normal(mu, sigma), x)
+    log_pdf: logpdf.(Normal(mu, sigma), x)
+    sample: rand(Normal(mu, sigma), n)
+  matlab:
+    setup: |-
+      mu = {{mu}};
+      sigma = {{sigma}};
+    pdf: normpdf(x, mu, sigma)
+    log_pdf: log(normpdf(x, mu, sigma))
+    sample: normrnd(mu, sigma, n, 1)
+  mathematica:
+    setup: |-
+      mu = {{mu}};
+      sigma = {{sigma}};
+    pdf: PDF[NormalDistribution[mu, sigma], x]
+    log_pdf: Log[PDF[NormalDistribution[mu, sigma], x]]
+    sample: RandomVariate[NormalDistribution[mu, sigma], n]
+  stan:
+    setup: |-
+      real mu = {{mu}};
+      real sigma = {{sigma}};
+    pdf: exp(normal_lpdf(x | mu, sigma))
+    log_pdf: normal_lpdf(x | mu, sigma)
+    sample: |-
+      // repeat n times, for example in a for loop
+      normal_rng(mu, sigma)
+tips:
+  likelihood:
+    - Error term in linear regression model
+    - Body temperature measurements
+  prior:
+    - Regression coefficient
+    - Mean in a model of heights in a population
+related:
+  - { name: Multivariate normal, to: multivariate-normal, how: extends it to several variables at once }
+  - { name: Student-t, how: has heavier tails }
+  - { name: Log-normal, how: is the distribution of its exponential }

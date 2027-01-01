@@ -1,0 +1,79 @@
+name: Multivariate normal
+category: multivariate
+aliases: [Multivariate Gaussian, Bivariate normal]
+summary: Several normal variables that can be correlated. Shown here for two.
+params:
+  - { id: mux, label: Mean of x, symbol: '\mu_x', min: -10, max: 10, step: 0.1, default: 0 }
+  - { id: muy, label: Mean of y, symbol: '\mu_y', min: -10, max: 10, step: 0.1, default: 0 }
+  - { id: sigmax, label: Standard deviation of x, symbol: '\sigma_x', min: 0.1, max: 5, step: 0.1, default: 1 }
+  - { id: sigmay, label: Standard deviation of y, symbol: '\sigma_y', min: 0.1, max: 5, step: 0.1, default: 1 }
+  - { id: rho, label: Correlation, symbol: '\rho', min: -0.99, max: 0.99, step: 0.01, default: 0.6 }
+formulae:
+  - { name: PDF, tex: 'f(\mathbf{x}) = \frac{1}{(2\pi)^{d/2}|\Sigma|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^\top \Sigma^{-1}(\mathbf{x}-\boldsymbol{\mu})\right)' }
+  - { name: 'In two dimensions, d = 2', tex: '\boldsymbol{\mu} = \begin{pmatrix} {{mux}} \\ {{muy}} \end{pmatrix}, \quad \Sigma = \begin{pmatrix} {{sigmax}}^2 & {{rho}}{{sigmax}}{{sigmay}} \\ {{rho}}{{sigmax}}{{sigmay}} & {{sigmay}}^2 \end{pmatrix}' }
+  - { name: y given x, tex: 'y \mid x \sim \operatorname{N}\left({{muy}} + {{rho}}\frac{{{sigmay}}}{{{sigmax}}}(x - {{mux}}),\; (1-{{rho}}^2){{sigmay}}^2\right)', note: This is also a normal distribution. The second value is its variance. }
+  - { name: Mean, tex: '\operatorname{E}(\mathbf{X}) = \boldsymbol{\mu}' }
+  - { name: Variance, tex: '\operatorname{Var}(\mathbf{X}) = \Sigma', note: The CDF has no analytic expression. }
+  - { name: Parameters and support, tex: '\boldsymbol{\mu} \in \mathbb{R}^d, \quad \Sigma \in \mathbb{R}^{d \times d}, \quad \mathbf{x} \in \mathbb{R}^d', note: Σ must be symmetric and positive definite. }
+code:
+  r:
+    setup: |-
+      library(mvtnorm)
+      mu <- c({{mux}}, {{muy}})
+      cov <- {{rho}} * {{sigmax}} * {{sigmay}}
+      Sigma <- matrix(c({{sigmax}}^2, cov, cov, {{sigmay}}^2), nrow = 2)
+    pdf: dmvnorm(x, mean = mu, sigma = Sigma)
+    log_pdf: dmvnorm(x, mean = mu, sigma = Sigma, log = TRUE)
+    sample: rmvnorm(n, mean = mu, sigma = Sigma)
+  python:
+    setup: |-
+      from scipy.stats import multivariate_normal
+      mu = [{{mux}}, {{muy}}]
+      cov = {{rho}} * {{sigmax}} * {{sigmay}}
+      Sigma = [[{{sigmax}}**2, cov], [cov, {{sigmay}}**2]]
+    pdf: multivariate_normal.pdf(x, mean=mu, cov=Sigma)
+    log_pdf: multivariate_normal.logpdf(x, mean=mu, cov=Sigma)
+    sample: multivariate_normal.rvs(mean=mu, cov=Sigma, size=n)
+  julia:
+    setup: |-
+      using Distributions
+      mu = float([{{mux}}, {{muy}}])
+      cov = {{rho}} * {{sigmax}} * {{sigmay}}
+      Sigma = float([{{sigmax}}^2 cov; cov {{sigmay}}^2])
+    pdf: pdf(MvNormal(mu, Sigma), x)
+    log_pdf: logpdf(MvNormal(mu, Sigma), x)
+    sample: rand(MvNormal(mu, Sigma), n)
+  matlab:
+    setup: |-
+      mu = [{{mux}}, {{muy}}];
+      c = {{rho}} * {{sigmax}} * {{sigmay}};
+      Sigma = [{{sigmax}}^2, c; c, {{sigmay}}^2];
+    pdf: mvnpdf(x, mu, Sigma)
+    log_pdf: log(mvnpdf(x, mu, Sigma))
+    sample: mvnrnd(mu, Sigma, n)
+  mathematica:
+    setup: |-
+      c = {{rho}} * {{sigmax}} * {{sigmay}};
+      dist = MultinormalDistribution[{ {{mux}}, {{muy}} }, {{ {{sigmax}}^2, c}, {c, {{sigmay}}^2}}];
+    pdf: PDF[dist, x]
+    log_pdf: Log[PDF[dist, x]]
+    sample: RandomVariate[dist, n]
+  stan:
+    setup: |-
+      vector[2] mu = [{{mux}}, {{muy}}]';
+      real c = {{rho}} * {{sigmax}} * {{sigmay}};
+      matrix[2, 2] Sigma = [[{{sigmax}}^2, c], [c, {{sigmay}}^2]];
+    pdf: exp(multi_normal_lpdf(x | mu, Sigma))
+    log_pdf: multi_normal_lpdf(x | mu, Sigma)
+    sample: |-
+      // repeat n times, for example in a for loop
+      multi_normal_rng(mu, Sigma)
+tips:
+  likelihood:
+    - Protein concentrations across many genes
+  prior:
+    - Regression coefficient vectors
+related:
+  - { name: Normal, to: normal, how: 'is the distribution of x alone, or of y alone' }
+  - { name: Multivariate Student-t, how: has heavier tails }
+  - { name: LKJ, how: is a common prior for its correlations }
