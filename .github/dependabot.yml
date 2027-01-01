@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 14
+    groups:
+      npm:
+        patterns:
+          - '*'
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    ignore:
+      # @astrojs/check supports only TypeScript 5 and 6; lift once it supports 7.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Node type definitions track the Node major in .nvmrc; bump both together.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
