@@ -1,0 +1,39 @@
+---
+// A distribution's shape at its default settings, as a small picture.
+import { contour, curve, type Distribution } from '../core/distribution';
+import { defaults, type Param } from '../core/params';
+
+interface Props {
+  slug: string;
+  params: Param[];
+}
+
+const maths = import.meta.glob<Distribution>('../distributions/*.ts', { eager: true, import: 'default' });
+const { slug, params } = Astro.props;
+const dist = maths[`../distributions/${slug}.ts`]!;
+const p = defaults(params);
+const n = (v: number) => v.toFixed(1);
+
+let bars = '';
+let rings: string[] = [];
+if (dist.kind === 'bivariate') {
+  const [mx, my] = dist.mean(p);
+  const k = 23 / Math.max(...dist.sd(p)) / dist.radius(0.9, p);
+  rings = [0.9, 0.55, 0.15].map((v) => 'M' + contour(dist, p, dist.radius(v, p)).map(([x, y]) => `${n(50 + (x - mx) * k)} ${n(25 - (y - my) * k)}`).join('L') + 'Z');
+} else {
+  const points = curve(dist, p, dist.range(p));
+  const top = Math.max(...points.map((q) => q.pdf));
+  const y = (v: number) => n(50 - (v / top) * 44);
+  if (dist.kind === 'discrete') {
+    const w = 100 / points.length;
+    bars = points.map((q, i) => `M${n((i + 0.1) * w)} 50V${y(q.pdf)}h${n(w * 0.8)}V50Z`).join('');
+  } else {
+    bars = 'M0 50' + points.map((q, i) => `L${n((i / (points.length - 1)) * 100)} ${y(q.pdf)}`).join('') + 'L100 50Z';
+  }
+}
+---
+
+<svg class="glyph" viewBox="0 0 100 50" preserveAspectRatio={dist.kind === 'bivariate' ? 'xMidYMid meet' : 'none'} aria-hidden="true">
+  {bars && <path d={bars} />}
+  {rings.map((d) => <path class="ring" d={d} />)}
+</svg>

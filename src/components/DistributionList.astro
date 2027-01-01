@@ -1,0 +1,35 @@
+---
+// Every distribution by category: as a list for the sidebar, or as cards for the homepage.
+import { getCollection } from 'astro:content';
+import Glyph from './Glyph.astro';
+
+interface Props {
+  cards?: boolean;
+}
+
+const { cards = false } = Astro.props;
+const all = (await getCollection('distributions')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const categories = { continuous: 'Continuous', discrete: 'Discrete', multivariate: 'Multivariate' };
+const groups = Object.entries(categories).map(([id, title]) => ({ title, members: all.filter((d) => d.data.category === id) }));
+---
+
+<div class={cards ? 'cards' : 'list'}>
+  {
+    groups.map(({ title, members }) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {members.map(({ id, data }) => (
+            <li data-words={[data.name, ...data.aliases].join(' ').toLowerCase()}>
+              <a href={`/${id}/`} aria-current={Astro.url.pathname === `/${id}/` ? 'page' : undefined}>
+                <Glyph slug={id} params={data.params} />
+                <span>{data.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="none" role="status"></p>
+</div>

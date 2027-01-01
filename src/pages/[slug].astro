@@ -1,0 +1,134 @@
+---
+import 'katex/dist/katex.min.css';
+import { getCollection } from 'astro:content';
+import katex from 'katex';
+import { fitFrame } from '../core/axes';
+import type { Distribution } from '../core/distribution';
+import { defaults } from '../core/params';
+import { codeHtml, colouredTex, plainTex } from '../core/template';
+import Page from '../layouts/Page.astro';
+import Explorer from '../ui/Explorer';
+import Picture, { startingX } from '../ui/Picture';
+
+export async function getStaticPaths() {
+  const all = await getCollection('distributions');
+  return all.map(({ id, data }) => ({ params: { slug: id }, props: { data, built: all.map((d) => d.id) } }));
+}
+
+const { slug } = Astro.params;
+const { built } = Astro.props;
+const { name, category, aliases, summary, params, formulae, code, tips, related } = Astro.props.data;
+
+const maths = import.meta.glob<Distribution>('../distributions/*.ts', { eager: true, import: 'default' });
+const dist = maths[`../distributions/${slug}.ts`];
+if (!dist) throw new Error(`content/${slug}.yaml has no maths: add src/distributions/${slug}.ts`);
+const values = defaults(params);
+const frame = fitFrame(dist, values);
+
+// Parameters are wrapped in a class for their colour, which KaTeX must be told to allow.
+const katexOptions = { trust: true, strict: (rule: string) => (rule === 'htmlExtension' ? 'ignore' : 'error') } as const;
+// Only the picture of each symbol: its label says the same in words.
+const symbols = params.map((q) => katex.renderToString(q.symbol, { output: 'html' }));
+
+const languages = { r: 'R', python: 'Python', julia: 'Julia', matlab: 'Matlab', mathematica: 'Mathematica', stan: 'Stan' } as const;
+const tested = ['r', 'python'];
+const pdf = category === 'discrete' ? 'PMF' : 'PDF';
+const parts = { setup: 'Set up', pdf, log_pdf: `Log ${pdf}`, sample: 'Random sample of size n' } as const;
+const keys = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
+
+const uses = [
+  { title: 'Likelihood for', items: tips.likelihood },
+  { title: 'Prior for', items: tips.prior },
+  { title: 'Preferred distribution', items: tips.preferred },
+].filter(({ items }) => items.length > 0);
+---
+
+<Page title={`${name} distribution`}>
+  <div class="heading">
+    <h1>{name}</h1>
+    <p>{summary}{aliases.length > 0 && ` Also called ${aliases.join(' or ')}.`}</p>
+    <button type="button" id="link">Copy link</button>
+  </div>
+
+  <noscript><p>The sliders need JavaScript. The plot, formulae and code work without it, at the default settings.</p></noscript>
+  <Explorer client:load slug={slug} name={name} params={params} symbols={symbols}>
+    <Picture {...{ name, params, dist, values, frame }} x={startingX(dist, values, frame)} width={800} height={496} />
+  </Explorer>
+
+  <div class="columns">
+    <section aria-labelledby="code">
+      <h2 id="code">Code</h2>
+      <div class="languages" role="group" aria-label="Language">
+        {keys(languages).map((id, i) => <button type="button" data-choose={id} aria-pressed={i === 0 ? 'true' : 'false'}>{languages[id]}</button>)}
+      </div>
+      {
+        keys(languages).map((id, i) => (
+          <div data-language={id} data-off={i > 0 ? '' : undefined}>
+            <h3 class="language">{languages[id]}</h3>
+            {keys(parts).map((part) => {
+              const template = code[id][part];
+              return (
+                template && (
+                  <div class="take">
+                    <h4>{parts[part]}</h4>
+                    <button type="button" class="plain" data-copy="" aria-label={`Copy ${languages[id]} code: ${parts[part]}`}>Copy</button>
+                    <pre tabindex="0" set:html={codeHtml(template, params)} />
+                  </div>
+                )
+              );
+            })}
+            {!tested.includes(id) && <p class="small">We haven't run the {languages[id]} code yet, so check it before relying on it.</p>}
+          </div>
+        ))
+      }
+      <p class="small"><code>x</code> is {category === 'multivariate' ? 'the point' : 'the value or values'} to evaluate.</p>
+    </section>
+
+    <section aria-labelledby="formulae">
+      <h2 id="formulae">Formulae</h2>
+      {
+        formulae.map(({ name: title, tex, note }) => (
+          <>
+            <div class="take">
+              <h3>{title}</h3>
+              <button type="button" class="plain" data-copy={plainTex(tex, params)} aria-label={`Copy LaTeX: ${title}`}>Copy LaTeX</button>
+              {/* Focusable, so that a formula too wide for the screen can be scrolled with the keyboard. */}
+              <div class="tex" tabindex="0" role="group" aria-label={`${title} formula`} set:html={katex.renderToString(colouredTex(tex, params), { ...katexOptions, displayMode: true })} />
+            </div>
+            {note && <p class="small">{note}</p>}
+          </>
+        ))
+      }
+    </section>
+  </div>
+
+  <section class="tips" aria-labelledby="tips">
+    <h2 id="tips">Practical tips</h2>
+    {
+      uses.map(({ title, items }) => (
+        <div>
+          <h3>{title}</h3>
+          <ul>{items.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      ))
+    }
+    {
+      related.length > 0 && (
+        <div>
+          <h3>Related distributions</h3>
+          <ul>
+            {related.map((r) => (
+              <li>
+                {r.to && built.includes(r.to) ? <a href={`/${r.to}/`}>{r.name}</a> : <strong>{r.name}</strong>} {r.how}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </section>
+  <p id="said" role="status"></p>
+  <script>
+    import '../take-away';
+  </script>
+</Page>

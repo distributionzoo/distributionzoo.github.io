@@ -1,0 +1,831 @@
+/* The original distribution zoo's teal, navy and orange, by day and by night.
+   light-dark() follows the visitor's device, unless they choose a mode. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #0b2226);
+  --ink: light-dark(#10262b, #e6f2f1);
+  --soft: light-dark(#4a6166, #a5bfc0);
+  --band: light-dark(#0d6a72, #07191c);
+  --stage: light-dark(#e2f2f0, #123239);
+  --panel: light-dark(#f1f6f6, #0f2b31);
+  --line: light-dark(#a9c2c3, #35595f);
+  --edge: light-dark(#6b8a8d, #66898f); /* round a control: 3:1 on the page */
+  --teal: light-dark(#0d747c, #39b5b1);
+  --pale: light-dark(#b4dcd9, #1f545a);
+  --navy: light-dark(#14237f, #bcd0ff);
+  --mean: light-dark(#b04b00, #ffad33);
+  --on-teal: light-dark(#ffffff, #06181b);
+  --problem: light-dark(#a3260f, #ffab9c);
+  --gutter: 1.75rem;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* One colour per parameter, on its slider, in the formulae and in the code. */
+.c0 {
+  --own: light-dark(#7427b0, #d6abff);
+}
+.c1 {
+  --own: light-dark(#b01c64, #ff9fc8);
+}
+.c2 {
+  --own: light-dark(#34691a, #a5dd8b);
+}
+.c3 {
+  --own: light-dark(#0b5cad, #8cc4ff);
+}
+.c4 {
+  --own: light-dark(#7a5200, #e6cf6b);
+}
+pre [class^='c'],
+.tex [class*='c'][class~='enclosing'],
+.symbol {
+  color: var(--own);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  overflow-wrap: break-word;
+  color: var(--ink);
+  background: var(--page);
+  font: 1.0625rem/1.5 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mean);
+  outline-offset: 2px;
+}
+
+/* Takes focus only from the skip link, which needs no ring round the whole page. */
+main:focus {
+  outline: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1.5px solid var(--teal);
+  border-radius: 0.5rem;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--stage);
+}
+button[aria-pressed='true'] {
+  color: var(--on-teal);
+  background: var(--teal);
+}
+button.plain {
+  padding: 0 0.6rem;
+  border-color: transparent;
+  color: var(--teal);
+}
+
+/* These do nothing without JavaScript. */
+:root:not([data-js]) :is(#find, #mode, #menu, #link, .controls, .languages, [data-copy]) {
+  display: none;
+}
+
+/* Header and footer */
+
+.skip:not(:focus) {
+  position: absolute;
+  left: -999em;
+}
+
+header,
+footer {
+  color: #ffffff;
+  background: var(--band);
+}
+header :focus-visible,
+footer :focus-visible {
+  outline-color: #ffffff;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem var(--gutter);
+}
+.home {
+  margin-right: auto;
+  color: inherit;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+header input,
+header button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid #ffffffb0;
+  border-radius: 0.5rem;
+  background: #00000026;
+}
+header button:hover {
+  background: #00000059;
+}
+header input {
+  width: 20rem;
+}
+header input::placeholder {
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.4rem var(--gutter);
+}
+footer p {
+  margin: 0;
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+footer a {
+  color: inherit;
+}
+
+/* Layout */
+
+main {
+  max-width: 90rem;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 3.5rem;
+}
+.beside {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+}
+.beside main {
+  width: 100%;
+  max-width: 80rem;
+  margin: 0;
+}
+.prose > * {
+  max-width: 42rem;
+}
+#menu {
+  display: none;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+h3,
+h4 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+.prose h2 {
+  margin-top: 2rem;
+}
+.lead {
+  margin: 0.6rem 0 0;
+  color: var(--soft);
+  font-size: 1.25rem;
+}
+.note {
+  margin-top: 2.5rem;
+}
+.small {
+  margin: 0.4rem 0 0;
+  color: var(--soft);
+  font-size: 1rem;
+}
+
+/* The distributions, in the sidebar and on the homepage */
+
+#sidebar {
+  padding: 0.6rem 0.75rem 2.5rem;
+  border-right: 1px solid var(--line);
+}
+.list ul,
+.cards ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list h2 {
+  margin: 0.9rem 0.5rem 0.25rem;
+  color: var(--soft);
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.list a,
+.cards a {
+  color: inherit;
+  text-decoration: none;
+}
+.list a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.list a:hover {
+  background: var(--panel);
+}
+.list [aria-current] {
+  background: var(--stage);
+  font-weight: 700;
+}
+.list .glyph {
+  flex: none;
+  width: 2.6rem;
+  height: 1.3rem;
+}
+.none:empty {
+  display: none;
+}
+
+.cards h2 {
+  margin: 1.75rem 0 0.75rem;
+}
+.cards ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.9rem;
+}
+.cards a {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 100%;
+  overflow: hidden;
+  padding-top: 1rem;
+  border-radius: 0.75rem;
+  background: var(--stage);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cards a:hover {
+  background: var(--pale);
+}
+.cards span {
+  padding: 0 1rem;
+}
+.cards .glyph {
+  display: block;
+  width: 100%;
+  height: 5.5rem;
+}
+.glyph path {
+  fill: var(--teal);
+}
+.glyph .ring {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2.5;
+}
+
+/* A distribution's plot and controls */
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.4rem 1.25rem;
+  margin-bottom: 0.9rem;
+}
+.heading p {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--soft);
+}
+.problem {
+  color: var(--problem);
+  font-weight: 600;
+}
+.problem:empty {
+  margin: 0;
+}
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19.5rem;
+  overflow: clip;
+  border-radius: 0.9rem;
+  background: var(--stage);
+}
+.picture {
+  position: relative;
+  min-height: 31rem;
+  background: var(--stage);
+}
+.picture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.picture text {
+  fill: var(--ink);
+  font-size: 14px;
+}
+.picture .name {
+  font-size: 16px;
+  font-weight: 700;
+}
+.grid {
+  stroke: var(--line);
+  opacity: 0.55;
+}
+.axis {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.above {
+  fill: var(--pale);
+}
+.upto {
+  fill: var(--teal);
+  opacity: 0.85;
+}
+.upto.faint {
+  opacity: 0.25;
+}
+.curve {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.level {
+  fill: var(--teal);
+  fill-opacity: 0.2;
+  stroke: var(--navy);
+  stroke-width: 1.5;
+}
+.kept {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 5;
+}
+.samples {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.sample {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.cursor {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.dot {
+  fill: var(--navy);
+  stroke: var(--stage);
+  stroke-width: 3;
+}
+.mean {
+  stroke: var(--mean);
+  stroke-width: 3;
+  stroke-dasharray: 10 5;
+}
+.picture .meantext {
+  fill: var(--mean);
+  font-size: 16px;
+  font-weight: 700;
+}
+.dot.centre {
+  fill: var(--mean);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  background: var(--panel);
+}
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.25rem;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+}
+.symbol {
+  font-size: 1.1em;
+}
+input[type='number'] {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.4rem;
+  background: var(--page);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--own, var(--teal));
+}
+
+/* Laid over the plot: a sheet to drag, and a grip at the end of each axis to stretch it. */
+.sheet {
+  position: absolute;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.sheet.both {
+  touch-action: none;
+}
+.sheet:active {
+  cursor: grabbing;
+}
+.grip {
+  position: absolute;
+  display: flex;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  touch-action: none;
+  user-select: none;
+}
+.grip button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  cursor: inherit;
+}
+.grip button:hover {
+  background: var(--pale);
+}
+.along-x {
+  cursor: ew-resize;
+}
+.along-y {
+  flex-direction: column;
+  cursor: ns-resize;
+}
+.picture .grip svg {
+  position: static;
+  width: 0.7rem;
+  height: 0.7rem;
+}
+.grip path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reading {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.reading output {
+  grid-column: 1 / -1;
+}
+.reading strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.sampling {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.sampling label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+input[type='checkbox'] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.sampling input[type='range'] {
+  grid-column: 1;
+}
+.sampling button {
+  min-height: 2.25rem;
+  padding: 0;
+  margin-top: 0.3rem;
+}
+.sampling :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.actions {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+.actions button {
+  min-height: 2.5rem;
+}
+.actions p {
+  margin: 0;
+}
+
+/* With many parameters, or less room, the controls go under the plot. */
+.work.many {
+  grid-template-columns: minmax(0, 1fr);
+}
+.work.many .controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem 2rem;
+}
+.work.many :is(.reading, .sampling) {
+  padding-top: 0;
+  border-top: 0;
+}
+.work.many .controls > * {
+  align-self: start;
+  margin-top: 0;
+}
+/* Without JavaScript there are no controls, so the plot has all the room. */
+:root:not([data-js]) .work {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Code, formulae and tips */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2rem 2.75rem;
+  margin-top: 2rem;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.languages button {
+  padding: 0 0.75rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0.4rem 0.4rem 0 0;
+  font-weight: 400;
+}
+.languages button[aria-pressed='true'] {
+  border-color: var(--teal);
+  color: inherit;
+  background: none;
+  font-weight: 700;
+}
+/* Without JavaScript to choose one, every language shows, under its own name.
+   With it, the button gives the name, so only screen readers need the heading. */
+:root[data-js] [data-off] {
+  display: none;
+}
+:root[data-js] .language {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The copy button sits beside the heading, leaving the full width for what it copies. */
+.take {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-top: 0.6rem;
+}
+.take :is(h3, h4) {
+  margin: 0.25rem 0;
+}
+.take button {
+  min-height: 2rem;
+}
+pre,
+.tex {
+  grid-column: 1 / -1;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+pre,
+code {
+  font-family: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+}
+pre {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+pre span {
+  font-weight: 700;
+}
+.tex {
+  overflow-y: hidden;
+}
+.tex .katex-display {
+  margin: 0.25rem 0;
+  text-align: left;
+}
+.tex .katex-display > .katex {
+  text-align: left;
+}
+
+.tips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.25rem 2.75rem;
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.tips h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.tips ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+#said {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  border-radius: 0.5rem;
+  color: var(--page);
+  background: var(--ink);
+  font-weight: 600;
+}
+#said:empty {
+  display: none;
+}
+
+/* Side by side, some labels take two lines: allow for that in all, so the sliders line up. */
+@media (min-width: 52.01rem) {
+  .work.many .setting label {
+    min-height: 3.25rem;
+    align-content: center;
+  }
+}
+
+@media (max-width: 68rem) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .picture {
+    min-height: 27rem;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 0.9rem 2rem;
+  }
+  :is(.reading, .sampling) {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 52rem) {
+  :root {
+    --gutter: 1rem;
+  }
+  .home {
+    font-size: 1.25rem;
+  }
+  header {
+    column-gap: 0.5rem;
+    padding-block: 0.6rem;
+  }
+  header input {
+    order: 1;
+    width: 100%;
+  }
+  .beside {
+    display: block;
+  }
+  #menu {
+    display: block;
+    width: calc(100% - 2 * var(--gutter));
+    margin: 0.75rem var(--gutter) 0;
+  }
+  #sidebar {
+    border: 0;
+    padding-bottom: 0;
+  }
+  :root[data-js] #sidebar:not([data-open]) {
+    display: none;
+  }
+  main {
+    padding-top: 0.9rem;
+  }
+  .heading h1 {
+    margin-right: auto;
+  }
+  .heading p {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .cards ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cards a {
+    font-size: 1rem;
+  }
+  .work {
+    margin-inline: calc(-1 * var(--gutter));
+    border-radius: 0;
+  }
+  .picture {
+    min-height: 21.5rem;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone held upright, the plot stays in view while the sliders scroll under it. */
+@media (max-width: 52rem) and (min-height: 40rem) {
+  .picture {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .controls :is(input, button) {
+    scroll-margin-top: 22.5rem;
+  }
+}

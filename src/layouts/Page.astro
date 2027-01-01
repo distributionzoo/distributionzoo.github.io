@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+import '../styles.css';
+import DistributionList from '../components/DistributionList.astro';
+
+interface Props {
+  title?: string;
+  /** The homepage shows every distribution itself, so has no sidebar. */
+  home?: boolean;
+  // Markdown pages pass their front matter instead.
+  frontmatter?: { title: string };
+}
+
+const { home = false, frontmatter } = Astro.props;
+const title = Astro.props.title ?? frontmatter?.title;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} - The distribution zoo` : 'The distribution zoo'}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <a class="home" href="/">The distribution zoo</a>
+      <input id="find" type="search" aria-label="Find a distribution" placeholder="Find a distribution (Ctrl+K)" autocomplete="off" />
+      <button type="button" id="mode">Dark mode</button>
+    </header>
+    <div class={home ? '' : 'beside'}>
+      {
+        !home && (
+          <>
+            <button type="button" id="menu" aria-expanded="false" aria-controls="sidebar">
+              All distributions
+            </button>
+            <nav id="sidebar" aria-label="Distributions">
+              <DistributionList />
+            </nav>
+          </>
+        )
+      }
+      <main id="content" tabindex="-1" class={frontmatter ? 'prose' : ''}>
+        <slot />
+      </main>
+    </div>
+    <footer>
+      <p>By Ben Lambert and Fergus Cooper</p>
+      <nav aria-label="About this site">
+        <a href="/accessibility/">Accessibility</a>
+        <a href="/privacy/">Privacy policy</a>
+        <a href="https://github.com/distributionzoo/distributionzoo.github.io">GitHub</a>
+      </nav>
+    </footer>
+    <script>
+      import '../site';
+    </script>
+  </body>
+</html>
